@@ -1,0 +1,6 @@
+C:/Users/Muaaz Ishtiaq/Desktop/hospital/build-api/vcpkg_installed/vcpkg/pkgs/cpp-httplib_x64-windows/include/httplib.h
+C:/Users/Muaaz Ishtiaq/Desktop/hospital/build-api/vcpkg_installed/vcpkg/pkgs/cpp-httplib_x64-windows/lib/cmake/httplib/httplibConfig.cmake
+C:/Users/Muaaz Ishtiaq/Desktop/hospital/build-api/vcpkg_installed/vcpkg/pkgs/cpp-httplib_x64-windows/lib/cmake/httplib/httplibConfigVersion.cmake
+C:/Users/Muaaz Ishtiaq/Desktop/hospital/build-api/vcpkg_installed/vcpkg/pkgs/cpp-httplib_x64-windows/lib/cmake/httplib/httplibTargets.cmake
+C:/Users/Muaaz Ishtiaq/Desktop/hospital/build-api/vcpkg_installed/vcpkg/pkgs/cpp-httplib_x64-windows/share/doc/httplib/README.md
+C:/Users/Muaaz Ishtiaq/Desktop/hospital/build-api/vcpkg_installed/vcpkg/pkgs/cpp-httplib_x64-windows/share/licenses/httplib/LICENSE

@@ -1,0 +1,9 @@
+{
+  "name": "hospital-management",
+  "version-string": "1.0.0",
+  "builtin-baseline": "6ade29bbd5a4c7e99439ec52adbc63c073953a57",
+  "dependencies": [
+    "cpp-httplib",
+    "nlohmann-json"
+  ]
+}

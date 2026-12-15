@@ -1,0 +1,7 @@
+prefix=C:/Users/Muaaz Ishtiaq/Desktop/hospital/build-api/vcpkg_installed/vcpkg/pkgs/nlohmann-json_x64-windows/debug
+includedir=${prefix}/include
+
+Name: nlohmann_json
+Description: JSON for Modern C++
+Version: 3.12.0
+Cflags: -I${includedir}

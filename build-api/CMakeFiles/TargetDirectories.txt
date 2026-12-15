@@ -1,0 +1,3 @@
+C:/Users/Muaaz Ishtiaq/Desktop/hospital/build-api/CMakeFiles/HospitalManagement.dir
+C:/Users/Muaaz Ishtiaq/Desktop/hospital/build-api/CMakeFiles/ALL_BUILD.dir
+C:/Users/Muaaz Ishtiaq/Desktop/hospital/build-api/CMakeFiles/ZERO_CHECK.dir

@@ -1,0 +1,10 @@
+^C:\USERS\MUAAZ ISHTIAQ\DESKTOP\HOSPITAL\BUILD\CMAKEFILES\9CDA0AC3A66655935DCF95919913FE9F\GENERATE.STAMP.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" "-SC:/Users/Muaaz Ishtiaq/Desktop/hospital" "-BC:/Users/Muaaz Ishtiaq/Desktop/hospital/build" --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file "C:/Users/Muaaz Ishtiaq/Desktop/hospital/build/HospitalManagement.slnx"
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

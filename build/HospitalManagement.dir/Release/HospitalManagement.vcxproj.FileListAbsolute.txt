@@ -1,0 +1,3 @@
+C:\Users\Muaaz Ishtiaq\Desktop\hospital\build\Release\libssl-3-x64.dll
+C:\Users\Muaaz Ishtiaq\Desktop\hospital\build\Release\libcrypto-3-x64.dll
+C:\Users\Muaaz Ishtiaq\Desktop\hospital\build\HospitalManagement.dir\Release\Hospital.9C676DE2.Up2Date

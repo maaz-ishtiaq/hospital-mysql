@@ -1,0 +1,8 @@
+Checking patch CMakeLists.txt...
+Hunk #1 succeeded at 231 (offset 53 lines).
+Hunk #2 succeeded at 369 (offset 87 lines).
+Hunk #3 succeeded at 438 (offset 95 lines).
+Checking patch cmake/httplibConfig.cmake.in...
+Hunk #1 succeeded at 48 (offset 13 lines).
+Applied patch CMakeLists.txt cleanly.
+Applied patch cmake/httplibConfig.cmake.in cleanly.

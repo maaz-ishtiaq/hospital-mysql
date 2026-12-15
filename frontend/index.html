@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f8fc">
+    <title>CarePoint | Hospital Management</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <a class="brand" href="#" aria-label="CarePoint dashboard">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32"><path d="M13 5h6v8h8v6h-8v8h-6v-8H5v-6h8z"/></svg>
+                </span>
+                <span class="brand-copy"><strong>CarePoint</strong><small>Hospital Management</small></span>
+            </a>
+
+            <div class="nav-label">WORKSPACE</div>
+            <nav class="main-nav" aria-label="Main navigation">
+                <button class="nav-item active" type="button" data-view="overview">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/></svg>
+                    <span>Overview</span>
+                </button>
+                <button class="nav-item" type="button" data-view="patients">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20"/><circle cx="9.5" cy="7" r="4"/><path d="M20 20v-1.5a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <span>Patients</span>
+                    <span class="nav-count" id="sidebarPatientCount">—</span>
+                </button>
+                <button class="nav-item" type="button" data-view="appointments">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3"/></svg>
+                    <span>Appointments</span>
+                    <span class="nav-count" id="sidebarAppointmentCount">—</span>
+                </button>
+                <button class="nav-item" type="button" data-view="doctors">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2.5 21a6.5 6.5 0 0 1 13 0M16 4.5a4 4 0 0 1 0 7.75M18 15a6 6 0 0 1 3.5 5.5"/></svg>
+                    <span>Doctors</span>
+                    <span class="nav-count" id="sidebarDoctorCount">—</span>
+                </button>
+                <button class="nav-item" type="button" data-view="bills">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h3"/></svg>
+                    <span>Billing</span>
+                    <span class="nav-count" id="sidebarBillCount">—</span>
+                </button>
+                <button class="nav-item" type="button" data-view="beds">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v14M21 19v-6a4 4 0 0 0-4-4H3M3 15h18M7 9V7"/></svg>
+                    <span>Beds</span>
+                    <span class="nav-count" id="sidebarBedCount">—</span>
+                </button>
+                <button class="nav-item" type="button" data-view="discharge">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h13M12 7l5 5-5 5M17 3h4v18h-4"/></svg>
+                    <span>Discharge</span>
+                    <span class="nav-count" id="sidebarDischargeCount">—</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="profile">
+                    <div class="profile-avatar">A</div>
+                    <div class="profile-info"><strong>Administrator</strong><small>Hospital staff</small></div>
+                    <span class="profile-menu" aria-hidden="true">•••</span>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-panel">
+            <header class="topbar">
+                <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Open navigation">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+                <div class="breadcrumb"><span>Workspace</span><span class="crumb-separator">/</span><strong id="breadcrumbCurrent">Overview</strong></div>
+                <div class="topbar-right">
+                    <div class="connection-pill" id="connectionPill">
+                        <span class="connection-dot"></span>
+                        <span id="connectionText">Checking connection</span>
+                    </div>
+                    <div class="topbar-date" id="todayDate"></div>
+                </div>
+            </header>
+
+            <div class="page-content">
+                <section class="welcome-row">
+                    <div>
+                        <div class="eyebrow"><span class="eyebrow-line"></span> HOSPITAL WORKSPACE</div>
+                        <h1 id="pageTitle">Good day, Administrator <span class="wave" aria-hidden="true">✦</span></h1>
+                        <p class="page-subtitle" id="pageSubtitle">Here’s what’s happening at your hospital today.</p>
+                    </div>
+                    <button class="button button-primary" type="button" id="addPatientButton">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                        Add patient
+                    </button>
+                </section>
+
+                <div class="notice notice-error" id="apiNotice" role="status" hidden>
+                    <span class="notice-symbol" aria-hidden="true">!</span>
+                    <div><strong>Backend not connected</strong><p id="apiNoticeText">Could not load patient records. Start the C++ API server and try again.</p></div>
+                    <button type="button" id="retryButton" class="button button-small">Retry</button>
+                </div>
+
+                <section class="stats-grid" id="overviewStats" aria-label="Hospital summary">
+                    <article class="stat-card stat-card-primary">
+                        <div class="stat-top"><span class="stat-label">Total patients</span><span class="stat-icon stat-icon-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20"/><circle cx="9.5" cy="7" r="4"/><path d="M20 20v-1.5a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span></div>
+                        <div class="stat-number" id="totalPatients">—</div>
+                        <div class="stat-foot"><span class="stat-foot-muted">Registered in the system</span></div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top"><span class="stat-label">Appointments today</span><span class="stat-icon stat-icon-purple"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3"/></svg></span></div>
+                        <div class="stat-number stat-number-muted">—</div>
+                        <div class="stat-foot"><span class="coming-label" id="appointmentStatText">Loading appointments</span></div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top"><span class="stat-label">Beds available</span><span class="stat-icon stat-icon-green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v14M21 19v-6a4 4 0 0 0-4-4H3M3 15h18M7 9V7"/></svg></span></div>
+                        <div class="stat-number" id="availableBeds">—</div>
+                        <div class="stat-foot"><span class="stat-foot-muted" id="bedStatText">Loading bed status</span></div>
+                    </article>
+                </section>
+
+                <section class="dashboard-grid" id="overviewMetrics" aria-label="Live hospital metrics">
+                    <article class="stat-card">
+                        <div class="stat-top"><span class="stat-label">Doctors</span><span class="stat-icon stat-icon-green"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2.5 21a6.5 6.5 0 0 1 13 0M16 4.5a4 4 0 0 1 0 7.75M18 15a6 6 0 0 1 3.5 5.5"/></svg></span></div>
+                        <div class="stat-number" id="totalDoctors">—</div>
+                        <div class="stat-foot"><span class="stat-foot-muted">Registered medical staff</span></div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top"><span class="stat-label">Total bills</span><span class="stat-icon stat-icon-purple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h3"/></svg></span></div>
+                        <div class="stat-number" id="totalBills">—</div>
+                        <div class="stat-foot"><span class="stat-foot-muted" id="totalRevenue">Revenue loading</span></div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top"><span class="stat-label">Bed occupancy</span><span class="stat-icon stat-icon-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v14M21 19v-6a4 4 0 0 0-4-4H3M3 15h18M7 9V7"/></svg></span></div>
+                        <div class="stat-number" id="bedOccupancy">—%</div>
+                        <div class="stat-foot"><span class="stat-foot-muted" id="occupiedBedsText">Loading occupancy</span></div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top"><span class="stat-label">All appointments</span><span class="stat-icon stat-icon-purple"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3"/></svg></span></div>
+                        <div class="stat-number" id="totalAppointments">—</div>
+                        <div class="stat-foot"><span class="stat-foot-muted" id="todayAppointmentsText">Loading today's appointments</span></div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-top"><span class="stat-label">Available beds</span><span class="stat-icon stat-icon-green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v14M21 19v-6a4 4 0 0 0-4-4H3M3 15h18M7 9V7"/></svg></span></div>
+                        <div class="stat-number" id="availableBedsMetric">—</div>
+                        <div class="stat-foot"><span class="stat-foot-muted" id="occupiedBedsMetricText">Loading bed status</span></div>
+                    </article>
+                    <article class="stat-card stat-card-primary">
+                        <div class="stat-top"><span class="stat-label">Registered patients</span><span class="stat-icon stat-icon-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20"/><circle cx="9.5" cy="7" r="4"/></svg></span></div>
+                        <div class="stat-number" id="overviewPatientCount">—</div>
+                        <div class="stat-foot"><span class="stat-foot-muted">Live patient records</span></div>
+                    </article>
+                </section>
+
+                <section class="stats-grid module-stats" id="moduleStats" aria-label="Page summary" hidden>
+                    <article class="stat-card stat-card-primary">
+                        <div class="stat-top">
+                            <span class="stat-label" id="moduleStatLabel">Total records</span>
+                            <span class="stat-icon stat-icon-blue">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 16v-4m4 4V8m4 8v-6"/></svg>
+                            </span>
+                        </div>
+                        <div class="stat-number" id="moduleStatNumber">—</div>
+                        <div class="stat-foot"><span class="stat-foot-muted" id="moduleStatFoot">Loading records</span></div>
+                    </article>
+                    <article class="stat-card" id="moduleStatExtra" hidden>
+                        <div class="stat-top">
+                            <span class="stat-label" id="moduleStatExtraLabel">Additional metric</span>
+                            <span class="stat-icon stat-icon-purple">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 16v-4m4 4V8m4 8v-6"/></svg>
+                            </span>
+                        </div>
+                        <div class="stat-number" id="moduleStatExtraNumber">—</div>
+                        <div class="stat-foot"><span class="stat-foot-muted" id="moduleStatExtraFoot"></span></div>
+                    </article>
+                </section>
+
+                <section class="content-card" id="patientsSection" hidden>
+                    <div class="card-heading">
+                        <div>
+                            <div class="heading-title-row"><h2>Patient directory</h2><span class="live-tag"><span></span> LIVE DATA</span></div>
+                            <p class="card-description">View and manage registered patient records.</p>
+                        </div>
+                        <button class="button button-secondary" type="button" id="refreshButton">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.64 9A7 7 0 0 1 17.5 6.5L20 12M4 12l2.5 5.5A7 7 0 0 0 18.36 15"/></svg>
+                            Refresh
+                        </button>
+                    </div>
+
+                    <div class="table-toolbar">
+                        <label class="search-box">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                            <input id="searchInput" type="search" placeholder="Search name, phone or ID..." autocomplete="off">
+                            <kbd>⌘ K</kbd>
+                        </label>
+                        <span class="result-count" id="resultCount">— patients</span>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>PATIENT</th><th>PATIENT ID</th><th>GENDER</th><th>PHONE</th><th>ADDRESS</th><th></th></tr></thead>
+                            <tbody id="patientsTableBody">
+                                <tr><td class="table-message" colspan="6"><span class="loader"></span> Loading patient records...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="table-footer"><span id="tableFooterText">Patient records from your hospital database</span><button type="button" class="text-button" id="viewAllButton">View all patients <span aria-hidden="true">→</span></button></div>
+                </section>
+
+                <section class="content-card" id="moduleSection" hidden>
+                    <div class="card-heading">
+                        <div>
+                            <h2 id="moduleTitle">Records</h2>
+                            <p class="card-description" id="moduleDescription"></p>
+                        </div>
+                        <button class="button button-primary" type="button" id="moduleAddButton">
+                            <span id="moduleAddLabel">Add record</span>
+                        </button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr id="moduleTableHead"></tr></thead>
+                            <tbody id="moduleTableBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <footer class="page-footer"><span>CarePoint Hospital Management</span><span>Secure patient records <span class="footer-lock" aria-hidden="true">◆</span></span></footer>
+            </div>
+        </main>
+    </div>
+
+    <dialog class="patient-dialog" id="patientDialog" aria-labelledby="dialogTitle">
+        <form id="patientForm" novalidate>
+            <div class="dialog-header">
+                <div><span class="dialog-eyebrow">PATIENT RECORD</span><h2 id="dialogTitle">Register a patient</h2><p>Enter the patient details below.</p></div>
+                <button class="icon-button" id="closeDialogButton" type="button" aria-label="Close dialog">×</button>
+            </div>
+            <div class="form-grid">
+                <label class="form-field form-field-wide"><span>Full name <b>*</b></span><input name="full_name" type="text" maxlength="100" placeholder="e.g. Ayesha Khan" required><small class="field-error"></small></label>
+                <label class="form-field"><span>Gender <b>*</b></span><select name="gender" required><option value="">Select gender</option><option>Male</option><option>Female</option><option>Other</option></select><small class="field-error"></small></label>
+                <label class="form-field"><span>Phone number <b>*</b></span><input name="phone" type="tel" inputmode="numeric" maxlength="15" placeholder="10–15 digits" required><small class="field-error"></small></label>
+                <label class="form-field"><span>Age</span><input name="age" type="number" min="1" max="150"><small class="field-error"></small></label>
+                <label class="form-field"><span>Disease</span><input name="disease" type="text" maxlength="150"><small class="field-error"></small></label>
+                <label class="form-field"><span>Blood group</span><input name="blood_group" type="text" maxlength="10" placeholder="e.g. O+"><small class="field-error"></small></label>
+                <label class="form-field form-field-wide"><span>Address <b>*</b></span><textarea name="address" rows="3" maxlength="255" placeholder="Street, city, area" required></textarea><small class="field-error"></small></label>
+            </div>
+            <div class="dialog-error" id="formError" role="alert" hidden></div>
+            <div class="dialog-actions"><button class="button button-secondary" id="cancelDialogButton" type="button">Cancel</button><button class="button button-primary" id="submitPatientButton" type="submit"><span>Save patient</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+        </form>
+    </dialog>
+
+    <dialog class="patient-dialog" id="moduleDialog" aria-labelledby="moduleDialogTitle">
+        <form id="moduleForm" novalidate>
+            <div class="dialog-header">
+                <div>
+                    <span class="dialog-eyebrow">HOSPITAL RECORD</span>
+                    <h2 id="moduleDialogTitle">Add record</h2>
+                </div>
+                <button class="icon-button" id="closeModuleDialog" type="button" aria-label="Close dialog">×</button>
+            </div>
+            <div class="form-grid" id="moduleFormFields"></div>
+            <div class="dialog-error" id="moduleFormError" role="alert" hidden></div>
+            <div class="dialog-actions">
+                <button class="button button-secondary" id="cancelModuleDialog" type="button">Cancel</button>
+                <button class="button button-primary" id="moduleSubmitButton" type="submit">Save</button>
+            </div>
+        </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

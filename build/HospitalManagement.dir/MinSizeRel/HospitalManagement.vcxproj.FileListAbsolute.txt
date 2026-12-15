@@ -1,0 +1,3 @@
+C:\Users\Muaaz Ishtiaq\Desktop\hospital\build\MinSizeRel\libssl-3-x64.dll
+C:\Users\Muaaz Ishtiaq\Desktop\hospital\build\MinSizeRel\libcrypto-3-x64.dll
+C:\Users\Muaaz Ishtiaq\Desktop\hospital\build\HospitalManagement.dir\MinSizeRel\Hospital.9C676DE2.Up2Date

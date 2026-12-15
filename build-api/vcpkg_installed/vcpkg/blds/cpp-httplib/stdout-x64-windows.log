@@ -1,0 +1,10 @@
+Downloading https://github.com/yhirose/cpp-httplib/archive/v0.58.0.tar.gz -> yhirose-cpp-httplib-v0.58.0.tar.gz
+Successfully downloaded yhirose-cpp-httplib-v0.58.0.tar.gz
+-- Extracting source C:/Users/Muaaz Ishtiaq/AppData/Local/vcpkg/downloads/yhirose-cpp-httplib-v0.58.0.tar.gz
+-- Applying patch fix-find-brotli.patch
+-- Using source at C:/Users/Muaaz Ishtiaq/Desktop/hospital/build-api/vcpkg_installed/vcpkg/blds/cpp-httplib/src/v0.58.0-cfa3d28643.clean
+-- Configuring x64-windows
+-- Building x64-windows-rel
+-- Installing: C:/Users/Muaaz Ishtiaq/Desktop/hospital/build-api/vcpkg_installed/vcpkg/pkgs/cpp-httplib_x64-windows/share/cpp-httplib/copyright
+-- Installing: C:/Users/Muaaz Ishtiaq/Desktop/hospital/build-api/vcpkg_installed/vcpkg/pkgs/cpp-httplib_x64-windows/share/cpp-httplib/usage
+-- Performing post-build validation
