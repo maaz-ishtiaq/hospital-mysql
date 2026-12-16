@@ -108,7 +108,7 @@ Patient add karte waqt complete flow ye hota hai:
 ```text
 Add Patient button
   -> Patient form
-  -> JavaScript validation
+  -> JavaScript validation and normalization
   -> POST /api/patients
   -> Database.cpp POST route
   -> addPatientToSystem()
@@ -121,6 +121,40 @@ Add Patient button
   -> API response
   -> Frontend table refresh
 ```
+
+### Database read and write flow
+
+**Write operations** (patient/doctor add, appointment/bill create, bed assign/release,
+patient delete/discharge) browser se POST/DELETE request ke zariye aati hain:
+
+```text
+Frontend form/action
+  -> Database.cpp API route parses request
+  -> hospital.cpp bridge function
+  -> HospitalManagementSystem operation
+  -> Relevant entity object and method
+  -> Database.cpp typed database function
+  -> MySQL INSERT / UPDATE / DELETE
+  -> success or error response to frontend
+```
+
+MySQL ID create karne ke baad nayi record ID API response mein frontend ko milti hai.
+
+**Read operations** (list patients, doctors, appointments, bills, beds, dashboard stats)
+direct Database/API layer se hoti hain:
+
+```text
+Frontend requests GET /api/...
+  -> Database.cpp API route
+  -> get...FromDatabase()
+  -> MySQL SELECT
+  -> result converted to JSON
+  -> frontend renders table or metrics
+```
+
+Read requests `hospital.cpp` entity classes se pass nahi hoti. Is project mein OOP
+classes write/actions ko coordinate karti hain; read queries `Database.cpp` handle
+karta hai.
 
 ## 4. C++ OOP concepts
 
@@ -207,22 +241,24 @@ patient.setPatient(...);
 patient.add(id, error);
 ```
 
-### 4.5 Virtual destructor
+### 4.5 Destructor and virtual
+
+`Person` mein ab custom destructor nahi hai, kyunki current code `Patient` ya
+`Doctor` objects ko `Person*` ke zariye delete nahi karta aur `Person` ko extra
+cleanup ki zaroorat nahi.
+
+Agar future mein base-class pointer se derived object delete karna ho, to base
+destructor ko `virtual` banana zaroori hota hai:
 
 ```cpp
-virtual ~Person() {}
+class Person
+{
+public:
+    virtual ~Person() = default;
+};
 ```
 
-Destructor object destroy hone par automatically chalta hai.
-
-Agar future mein:
-
-```cpp
-Person* person = new Patient();
-delete person;
-```
-
-likha jaye, virtual destructor derived object ka cleanup safely allow karta hai.
+Is project ke current flow mein yeh zaroorat nahi hai.
 
 ### 4.6 Classes and objects
 
@@ -233,6 +269,40 @@ Patient patient;
 patient.setPatient(...);
 patient.add(id, error);
 ```
+
+### 4.7 OOP ke four pillars: is project mein kya use hai?
+
+#### Encapsulation
+
+`Patient`, `Doctor`, `Appointment`, `Bill` aur `Bed` ke apne fields hain. Entity
+fields `private` hain; `Person` ke common `name`, `age`, `phone` fields `protected`
+hain, taake derived classes use kar saken. Bahar ka code `setPatient()`, `add()`,
+`assign()` jaise public methods call karta hai.
+
+#### Inheritance
+
+```cpp
+class Patient : public Person
+class Doctor : public Person
+```
+
+`Patient` aur `Doctor`, `Person` se common `name`, `age`, `phone` fields aur
+`setPerson()` inherit karte hain.
+
+#### Abstraction
+
+`HospitalManagementSystem::addPatient()` caller ko ek simple operation deta hai.
+Woh andar `Patient` object banata, fields set karta, aur database save call karta.
+Caller ko yeh steps manually karne ya SQL jaane ki zaroorat nahi. Isi tarah
+`Patient::add()` typed database function ko call karta hai, jabke SQL
+implementation `Database.cpp` mein chhupi rehti hai.
+
+#### Polymorphism
+
+Current code mein polymorphism **use nahi ho raha**. `Patient` aur `Doctor`
+inherit karte hain, magar `Person` ke virtual methods override nahi karte aur
+`Person*`/`Person&` ke zariye derived objects handle nahi hote. Is liye sirf
+inheritance ko polymorphism nahi kehna chahiye.
 
 ## 5. hospital.cpp classes
 
@@ -562,27 +632,23 @@ API error response:
 }
 ```
 
-## 11. Frontend validation
+## 11. Input validation and normalization
 
-Frontend [app.js](frontend/app.js) mein validation functions hain:
+Form input validation aur text normalization `frontend/app.js` mein hoti hai:
 
-- `validatePatientForm()`
-- `validateModuleForm()`
-- `validateModuleReferences()`
-- `updateBillDoctorFee()`
+- Patient: name, age, gender, phone, disease, blood group, address
+- Doctor: name, age, phone, specialization, fee
+- Appointment: patient/doctor IDs, valid calendar date, time
+- Bill: patient/doctor IDs, test aur medicine charges
+- Bed: supported ward, bed number
+- Bed assignment/discharge: positive patient IDs
+- Text fields trim hoti hain; blood group uppercase hota hai
 
-Ye browser par:
+Invalid input par JavaScript inline field errors show karta hai aur request submit nahi karta. `hospital.cpp` entity classes data ko store karke database functions ko call karti hain; un mein form validation ya text cleanup nahi hai.
 
-- required fields check karte hain
-- name aur phone format check karte hain
-- positive IDs verify karte hain
-- age aur charges ranges check karte hain
-- date aur time validate karte hain
-- patient aur doctor IDs ki existence check karte hain
-- duplicate bed number check karte hain
-- doctor fee doctor ID se automatically load karte hain
+`Database.cpp` mein API ke type/required-field parsing aur database reference/unique constraints baqi hain. Yeh client-side checks ka replacement nahi, balki direct API calls aur database integrity ke liye safeguards hain.
 
-Frontend validation immediate feedback deti hai, lekin user direct API request bhi bhej sakta hai. Is liye server/API layer mein basic integrity checks bhi rakhe gaye hain.
+`updateBillDoctorFee()` validation nahi, UI convenience hai: doctor ID se fee dikhata hai. Bill ki actual fee backend database se verify karta hai.
 
 ## 12. Billing doctor fee flow
 
@@ -748,6 +814,6 @@ Simple meaning:
 
 - `hospital.cpp` database implementation nahi karta.
 - SQL sirf `Database.cpp` mein hai.
-- Frontend validation browser experience ke liye hai.
-- API aur database checks direct HTTP requests ko protect karte hain.
+- Form validation aur normalization `frontend/app.js` mein hai.
+- API parsing aur database constraints direct HTTP requests/data integrity ko protect karte hain.
 - Existing running executable ko rebuild se pehle band karna parta hai.

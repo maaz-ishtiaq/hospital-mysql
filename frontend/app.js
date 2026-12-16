@@ -88,59 +88,82 @@ function setFieldError(form, name, message) {
     field.setAttribute("aria-invalid", "true");
     const error = field.closest(".form-field")?.querySelector(".field-error");
     if (error) error.textContent = message;
-    field.focus();
 }
 
 function isValidName(value) {
-    return value.length >= 2 && value.length <= 100 &&
-        /^[\p{L}\p{M}][\p{L}\p{M}\s.'-]*$/u.test(value);
+    return value.length >= 2 && value.length <= 100 && value.trim().length > 0;
 }
 
 function isValidPhone(value) {
-    const compact = value.trim().replace(/[\s()-]/g, "");
-    const digits = compact.replace(/\D/g, "");
-    return /^\+?\d+$/.test(compact) && digits.length >= 10 && digits.length <= 15;
+    let digits = 0;
+    for (let index = 0; index < value.length; index += 1) {
+        const character = value[index];
+        if (/\d/.test(character)) {
+            digits += 1;
+        } else if (character === "+" && index === 0) {
+            continue;
+        } else if (![" ", "-", "(", ")"].includes(character)) {
+            return false;
+        }
+    }
+    return digits >= 10 && digits <= 15;
+}
+
+function isValidDate(value) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    if (!match) return false;
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+    if (month < 1 || month > 12) return false;
+    const leapYear = year % 400 === 0 || (year % 4 === 0 && year % 100 !== 0);
+    const daysInMonth = [31, leapYear ? 29 : 28, 31, 30, 31, 30,
+        31, 31, 30, 31, 30, 31];
+    return day >= 1 && day <= daysInMonth[month - 1];
+}
+
+function isValidTime(value) {
+    const match = /^(\d{2}):(\d{2})$/.exec(value);
+    if (!match) return false;
+    const hour = Number(match[1]);
+    const minute = Number(match[2]);
+    return hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59;
 }
 
 function validatePatientForm(form, payload) {
     clearFormValidation(form, "#formError");
-    payload.full_name = payload.full_name.trim();
-    payload.phone = payload.phone.trim();
-    payload.address = payload.address.trim();
-    payload.gender = payload.gender.trim();
-    payload.disease = payload.disease.trim();
-    payload.blood_group = payload.blood_group.trim().toUpperCase();
+    payload.full_name = String(payload.full_name ?? "").trim();
+    payload.phone = String(payload.phone ?? "").trim();
+    payload.address = String(payload.address ?? "").trim();
+    payload.gender = String(payload.gender ?? "").trim();
+    payload.disease = String(payload.disease ?? "").trim();
+    payload.blood_group = String(payload.blood_group ?? "").trim().toUpperCase();
     const errors = [];
-
+    const age = payload.age === "" ? 0 : Number(payload.age);
     if (!isValidName(payload.full_name)) {
-        errors.push(["full_name", "Enter a valid name (2–100 letters)."]);
+        errors.push(["full_name", "Name must be 2 to 100 characters."]);
+    }
+    if (!Number.isInteger(age) || age < 0 || age > 150) {
+        errors.push(["age", "Age must be a whole number from 1 to 150, or left blank."]);
+    } else {
+        payload.age = age;
     }
     if (!["Male", "Female", "Other"].includes(payload.gender)) {
-        errors.push(["gender", "Select a gender."]);
+        errors.push(["gender", "Select Male, Female, or Other."]);
     }
     if (!isValidPhone(payload.phone)) {
-        errors.push(["phone", "Enter a valid phone number with 10–15 digits."]);
-    }
-    if (payload.age.trim()) {
-        const age = Number(payload.age);
-        if (!Number.isInteger(age) || age < 1 || age > 150) {
-            errors.push(["age", "Age must be a whole number from 1 to 150."]);
-        } else {
-            payload.age = age;
-        }
-    } else {
-        payload.age = 0;
+        errors.push(["phone", "Phone must contain 10 to 15 digits."]);
     }
     if (payload.disease.length > 150) {
         errors.push(["disease", "Disease must be 150 characters or fewer."]);
     }
-    if (payload.blood_group && !/^(A|B|AB|O)[+-]$/.test(payload.blood_group)) {
-        errors.push(["blood_group", "Use a blood group such as A+, O− or AB+."]);
+    if (payload.blood_group &&
+        !["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].includes(payload.blood_group)) {
+        errors.push(["blood_group", "Enter a valid blood group, such as A+ or O-."]);
     }
     if (payload.address.length < 5 || payload.address.length > 255) {
-        errors.push(["address", "Enter an address between 5 and 255 characters."]);
+        errors.push(["address", "Address must be between 5 and 255 characters."]);
     }
-
     if (!errors.length) return true;
     errors.forEach(([field, message]) => setFieldError(form, field, message));
     return false;
@@ -152,7 +175,7 @@ function validateModuleForm(form, moduleName, payload) {
     const requiredText = (field, label, min = 1, max = 100) => {
         payload[field] = String(payload[field] ?? "").trim();
         if (payload[field].length < min || payload[field].length > max) {
-            errors.push([field, `${label} must be ${min}–${max} characters.`]);
+            errors.push([field, `${label} must be ${min} to ${max} characters.`]);
         }
     };
     const positiveId = (field, label) => {
@@ -176,7 +199,7 @@ function validateModuleForm(form, moduleName, payload) {
     if (moduleName === "doctors") {
         requiredText("name", "Name", 2);
         if (payload.name && !isValidName(payload.name)) {
-            errors.push(["name", "Enter a valid name using letters and spaces."]);
+            errors.push(["name", "Name must be 2 to 100 characters."]);
         }
         const age = Number(payload.age);
         if (!Number.isInteger(age) || age < 1 || age > 150) {
@@ -184,28 +207,22 @@ function validateModuleForm(form, moduleName, payload) {
         } else {
             payload.age = age;
         }
-        if (!isValidPhone(String(payload.phone ?? ""))) {
-            errors.push(["phone", "Enter a valid phone number with 10–15 digits."]);
-        } else {
-            payload.phone = String(payload.phone).trim();
+        payload.phone = String(payload.phone ?? "").trim();
+        if (!isValidPhone(payload.phone)) {
+            errors.push(["phone", "Phone must contain 10 to 15 digits."]);
         }
         requiredText("specialization", "Specialization", 2);
         nonNegativeAmount("fee", "Consultation fee");
     } else if (moduleName === "appointments") {
         positiveId("patient_id", "patient");
         positiveId("doctor_id", "doctor");
-        const date = String(payload.date ?? "");
-        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
-        const parsedDate = match
-            ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
-            : null;
-        if (!parsedDate || parsedDate.getFullYear() !== Number(match[1]) ||
-            parsedDate.getMonth() + 1 !== Number(match[2]) ||
-            parsedDate.getDate() !== Number(match[3])) {
-            errors.push(["date", "Select a valid appointment date."]);
+        payload.date = String(payload.date ?? "").trim();
+        payload.time = String(payload.time ?? "").trim();
+        if (!isValidDate(payload.date)) {
+            errors.push(["date", "Enter a valid appointment date."]);
         }
-        if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(payload.time ?? ""))) {
-            errors.push(["time", "Select a valid appointment time."]);
+        if (!isValidTime(payload.time)) {
+            errors.push(["time", "Enter a valid appointment time."]);
         }
     } else if (moduleName === "bills") {
         positiveId("patient_id", "patient");
@@ -214,9 +231,11 @@ function validateModuleForm(form, moduleName, payload) {
         nonNegativeAmount("medicine_charges", "Medicine charges");
     } else if (moduleName === "beds") {
         if (!["General Ward", "ICU", "Children Ward", "Emergency"].includes(payload.ward)) {
-            errors.push(["ward", "Select a hospital ward."]);
+            errors.push(["ward", "Select a valid hospital ward."]);
         }
         requiredText("bed_number", "Bed number", 1, 30);
+    } else if (moduleName === "discharge") {
+        positiveId("patient_id", "patient");
     }
 
     if (!errors.length) return true;
@@ -225,38 +244,33 @@ function validateModuleForm(form, moduleName, payload) {
 }
 
 async function validateModuleReferences(moduleName, form, payload) {
-    if (moduleName === "appointments" || moduleName === "bills") {
+    if (["appointments", "bills"].includes(moduleName)) {
         const patientsData = await request("/patients");
-        const patientExists = patientsData.some(patient =>
-            Number(patient.patient_id) === payload.patient_id);
-        if (!patientExists) {
+        if (!patientsData.some(patient =>
+            Number(patient.patient_id) === payload.patient_id)) {
             setFieldError(form, "patient_id", "That patient ID is not in the system.");
             return false;
         }
-        if (moduleName === "appointments" || moduleName === "bills") {
-            const doctorsData = await request("/doctors");
-            const doctor = doctorsData.find(item =>
-                Number(item.doctor_id) === payload.doctor_id);
-            if (!doctor) {
-                setFieldError(form, "doctor_id", "That doctor ID is not in the system.");
-                return false;
+        const doctorsData = await request("/doctors");
+        const doctor = doctorsData.find(item =>
+            Number(item.doctor_id) === payload.doctor_id);
+        if (!doctor) {
+            setFieldError(form, "doctor_id", "That doctor ID is not in the system.");
+            return false;
+        }
+        if (moduleName === "bills") {
+            const fee = Number(doctor.fee);
+            if (!Number.isFinite(fee) || fee < 0) {
+                throw new Error("Could not read the consultation fee for that doctor.");
             }
-            if (moduleName === "bills") {
-                const fee = Number(doctor.fee);
-                if (!Number.isFinite(fee) || fee < 0) {
-                    throw new Error("Could not read the consultation fee for that doctor.");
-                }
-                form.elements.namedItem("doctor_fee").value = fee.toFixed(2);
-                payload.doctor_fee = fee;
-            }
+            form.elements.namedItem("doctor_fee").value = fee.toFixed(2);
         }
     }
     if (moduleName === "beds") {
         const bedsData = await request("/beds");
-        const duplicate = bedsData.some(bed =>
+        if (bedsData.some(bed =>
             bed.ward.toLowerCase() === payload.ward.toLowerCase() &&
-            bed.bed_number.toLowerCase() === payload.bed_number.toLowerCase());
-        if (duplicate) {
+            bed.bed_number.toLowerCase() === payload.bed_number.toLowerCase())) {
             setFieldError(form, "bed_number", "That bed number already exists in this ward.");
             return false;
         }
@@ -278,14 +292,13 @@ async function updateBillDoctorFee(form) {
         const doctor = doctorsData.find(item =>
             Number(item.doctor_id) === doctorId);
         if (!doctor) {
-            setFieldError(form, "doctor_id", "That doctor ID is not in the system.");
+            feeField.value = "";
             return;
         }
         const fee = Number(doctor.fee);
         if (!Number.isFinite(fee) || fee < 0) {
             throw new Error("Could not read the consultation fee for that doctor.");
         }
-        clearFieldError(form, "doctor_id");
         feeField.value = fee.toFixed(2);
     } catch (error) {
         $("#moduleFormError").textContent = error.message;
@@ -595,7 +608,8 @@ function openModuleDialog() {
             return `<label class="form-field form-field-wide"><span>${escapeHtml(label)} *</span>
                 <select name="${name}" required><option value="">Select ${escapeHtml(label.toLowerCase())}</option>${options.map(option =>
                     `<option>${escapeHtml(option)}</option>`).join("")}</select>
-                <small class="field-error"></small></label>`;
+                <small class="field-error"></small>
+                </label>`;
         }
         const numericAttributes = {
             patient_id: 'min="1" step="1" inputmode="numeric"',
@@ -613,7 +627,8 @@ function openModuleDialog() {
             : "";
         return `<label class="form-field form-field-wide"><span>${escapeHtml(label)} *</span>
             <input name="${name}" type="${type}" ${attributes} ${inputMode} ${readOnly} required>
-            <small class="field-error"></small></label>`;
+            <small class="field-error"></small>
+            </label>`;
     }).join("");
     $("#moduleForm").reset();
     $("#moduleDialog").showModal();
@@ -664,9 +679,6 @@ $("#refreshButton").addEventListener("click", loadPatients);
 $("#retryButton").addEventListener("click", loadPatients);
 $("#searchInput").addEventListener("input", renderPatients);
 
-document.querySelectorAll("[data-view]").forEach(button =>
-    button.addEventListener("click", () => switchView(button.dataset.view)));
-
 function clearEditedField(event) {
     const form = event.currentTarget;
     clearFieldError(form, event.target.name);
@@ -679,6 +691,10 @@ $("#patientForm").addEventListener("input", clearEditedField);
 $("#patientForm").addEventListener("change", clearEditedField);
 $("#moduleForm").addEventListener("input", clearEditedField);
 $("#moduleForm").addEventListener("change", clearEditedField);
+
+document.querySelectorAll("[data-view]").forEach(button =>
+    button.addEventListener("click", () => switchView(button.dataset.view)));
+
 $("#moduleForm").addEventListener("change", event => {
     if (activeModule === "bills" && event.target.name === "doctor_id") {
         updateBillDoctorFee(event.currentTarget);

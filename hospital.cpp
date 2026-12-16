@@ -39,7 +39,6 @@ namespace hospital
             phone = personPhone;
         }
 
-        virtual ~Person() {}
     };
 
     class Patient : public Person
